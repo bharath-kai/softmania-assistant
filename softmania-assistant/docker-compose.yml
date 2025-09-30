@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # Backend API service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - SITE_ROOT=https://splunk.softmania.in
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-admin-secret-token}
+      - DATABASE_PATH=/app/data/assistant.db
+      - CRAWL_FREQUENCY=0 2 * * *
+      - MAX_PAGES=1000
+      - CRAWL_DELAY=1.0
+    volumes:
+      - assistant_data:/app/data
+    networks:
+      - assistant_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Crawler service (scheduled crawling)
+  crawler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.crawler
+    environment:
+      - SITE_ROOT=https://splunk.softmania.in
+      - DATABASE_PATH=/app/data/assistant.db
+      - CRAWL_FREQUENCY=0 2 * * *
+      - MAX_PAGES=1000
+      - CRAWL_DELAY=1.0
+    volumes:
+      - assistant_data:/app/data
+    networks:
+      - assistant_network
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Frontend service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    networks:
+      - assistant_network
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  # Optional: Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    networks:
+      - assistant_network
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    profiles:
+      - production
+
+volumes:
+  assistant_data:
+    driver: local
+
+networks:
+  assistant_network:
+    driver: bridge

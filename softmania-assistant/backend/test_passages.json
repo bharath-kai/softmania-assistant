@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Splunk Administration Course",
+    "excerpt": "Learn Splunk administration fundamentals including installation, configuration, user management, and system monitoring. This comprehensive course covers all aspects of Splunk administration.",
+    "url": "https://splunk.softmania.in/courses/admin"
+  },
+  {
+    "title": "Splunk Developer Training",
+    "excerpt": "Master Splunk development with hands-on training in search processing language, dashboard creation, and app development. Perfect for developers and analysts.",
+    "url": "https://splunk.softmania.in/courses/developer"
+  },
+  {
+    "title": "Contact SoftMania",
+    "excerpt": "Get in touch with our training experts. Phone: +1-555-0123, Email: info@softmania.in. Office hours: Monday-Friday 9AM-6PM EST.",
+    "url": "https://splunk.softmania.in/contact"
+  }
+]
